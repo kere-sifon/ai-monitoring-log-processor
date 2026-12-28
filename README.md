@@ -124,10 +124,10 @@ Configuration is in `src/main/resources/application.yml`:
 ```yaml
 spring:
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: admin
-    password: admin123
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
     listener:
       simple:
         acknowledge-mode: manual
@@ -138,8 +138,8 @@ spring:
           max-attempts: 3
 
 elasticsearch:
-  host: localhost
-  port: 9200
+  host: ${ELASTICSEARCH_HOST:localhost}
+  port: ${ELASTICSEARCH_PORT:9200}
   index:
     name: logs
     shards: 1
@@ -191,7 +191,7 @@ curl -X POST http://localhost:8081/api/v1/logs \
 ```bash
 # Open RabbitMQ Management UI
 open http://localhost:15672
-# Login: admin/admin123
+# Sign in with the RabbitMQ credentials from your environment
 # Check logs.raw queue - should show messages being consumed
 ```
 
@@ -290,7 +290,10 @@ Available at `/actuator`:
 docker ps | grep rabbitmq
 
 # Check if queue exists and has messages
-curl -u <admin_user>:<admin_password> http://localhost:15672/api/queues/%2F/logs.raw
+# Authenticate to the RabbitMQ management API with your environment credentials
+curl --silent --show-error \
+  --header "Authorization: Basic $(printf '%s:%s' "$RABBITMQ_USERNAME" "$RABBITMQ_PASSWORD" | base64)" \
+  http://localhost:15672/api/queues/%2F/logs.raw
 
 # Check service logs for connection errors
 ```

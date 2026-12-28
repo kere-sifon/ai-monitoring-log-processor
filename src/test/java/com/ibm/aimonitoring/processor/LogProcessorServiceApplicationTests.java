@@ -6,12 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.client.RestTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.rabbitmq.RabbitMQContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -28,7 +28,7 @@ import java.time.Duration;
 class LogProcessorServiceApplicationTests {
 
     @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine")
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:15-alpine")
             .withDatabaseName("aimonitoring")
             .withUsername("postgres")
             .withPassword("postgres")
@@ -59,19 +59,19 @@ class LogProcessorServiceApplicationTests {
         registry.add("springdoc.swagger-ui.enabled", () -> "false");
     }
 
-    @MockBean
+    @MockitoBean
     private RabbitTemplate rabbitTemplate;
     
-    @MockBean
+    @MockitoBean
     private RabbitAdmin rabbitAdmin;
     
-    @MockBean
+    @MockitoBean
     private ElasticsearchClient elasticsearchClient;
     
-    @MockBean
+    @MockitoBean
     private RestTemplate restTemplate;
     
-    @MockBean
+    @MockitoBean
     private LogConsumer logConsumer;
 
     @Test

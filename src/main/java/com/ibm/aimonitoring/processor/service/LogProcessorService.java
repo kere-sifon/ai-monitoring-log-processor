@@ -1,7 +1,7 @@
 package com.ibm.aimonitoring.processor.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import com.ibm.aimonitoring.processor.dto.LogEntryDTO;
 import com.ibm.aimonitoring.processor.dto.MLPredictionResponse;
 import com.ibm.aimonitoring.processor.model.AnomalyDetection;
@@ -44,7 +44,7 @@ public class LogProcessorService {
     private final ElasticsearchService elasticsearchService;
     private final MLServiceClient mlServiceClient;
     private final AnomalyDetectionRepository anomalyDetectionRepository;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
     private final LogProcessorService self;
     
     /**
@@ -55,12 +55,12 @@ public class LogProcessorService {
             ElasticsearchService elasticsearchService,
             MLServiceClient mlServiceClient,
             AnomalyDetectionRepository anomalyDetectionRepository,
-            ObjectMapper objectMapper,
+            JsonMapper jsonMapper,
             @Lazy LogProcessorService self) {
         this.elasticsearchService = elasticsearchService;
         this.mlServiceClient = mlServiceClient;
         this.anomalyDetectionRepository = anomalyDetectionRepository;
-        this.objectMapper = objectMapper;
+        this.jsonMapper = jsonMapper;
         this.self = self;
     }
 
@@ -157,7 +157,7 @@ public class LogProcessorService {
             features.put(METADATA_KEY_HAS_CONNECTION, logEntry.getMetadata() != null &&
                     Boolean.TRUE.equals(logEntry.getMetadata().get(METADATA_KEY_HAS_CONNECTION)));
             
-            String featuresJson = objectMapper.writeValueAsString(features);
+            String featuresJson = jsonMapper.writeValueAsString(features);
             
             // Create and save anomaly detection entity
             AnomalyDetection anomalyDetection = AnomalyDetection.builder()
@@ -174,7 +174,7 @@ public class LogProcessorService {
             
             log.debug("Anomaly detection result saved to database for log: {}", logId);
             
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Error serializing features to JSON for log {}: {}", logId, e.getMessage());
         } catch (Exception e) {
             log.error("Error saving anomaly detection to database for log {}: {}", logId, e.getMessage(), e);

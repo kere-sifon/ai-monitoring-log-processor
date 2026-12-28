@@ -1,34 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    
+
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.4.13</version>
+        <version>4.1.4</version>
         <relativePath/>
     </parent>
-    
+
     <groupId>com.ibm.aimonitoring</groupId>
     <artifactId>log-processor</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>Log Processor Service</name>
     <description>Log Processor Service for AI Monitoring System</description>
-    
+
     <properties>
         <java.version>17</java.version>
-        <elasticsearch.version>8.18.0</elasticsearch.version>
-        <postgresql.version>42.7.3</postgresql.version>
-        <testcontainers.version>1.21.4</testcontainers.version>
+        <jackson-bom.version>3.1.10</jackson-bom.version>
+        <elasticsearch.version>8.19.27</elasticsearch.version>
         <commons-lang3.version>3.18.0</commons-lang3.version>
-        <log4j.version>2.25.0</log4j.version>
-        <netty.version>4.1.131.Final</netty.version>
-        <logback.version>1.5.25</logback.version>
-        <tomcat.version>10.1.52</tomcat.version>
-        <reactor-netty.version>1.2.8</reactor-netty.version>
         <sonar.organization>keresifon</sonar.organization>
         <sonar.projectKey>keresifon_ai-monitoring-log-processor</sonar.projectKey>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -41,163 +35,129 @@
             **/LogProcessorServiceApplication.java
         </sonar.coverage.exclusions>
     </properties>
-    
+
     <dependencyManagement>
         <dependencies>
-            <dependency>
-                <groupId>org.testcontainers</groupId>
-                <artifactId>testcontainers-bom</artifactId>
-                <version>${testcontainers.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <!-- Override parsson to fix CVE-2023-4043, CVE-2023-7272 -->
-            <dependency>
-                <groupId>org.eclipse.parsson</groupId>
-                <artifactId>parsson</artifactId>
-                <version>1.1.5</version>
-            </dependency>
-            <!-- Override commons-lang3 to fix CVE-2025-48924 -->
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>${commons-lang3.version}</version>
             </dependency>
-            <!-- Override log4j to fix CVE-2025-68161 -->
             <dependency>
-                <groupId>org.apache.logging.log4j</groupId>
-                <artifactId>log4j-bom</artifactId>
-                <version>${log4j.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <!-- Override netty to fix CVE-2025-55163, CVE-2025-24970, CVE-2025-58057, CVE-2025-67735, CVE-2025-25193, CVE-2025-58056 -->
-            <dependency>
-                <groupId>io.netty</groupId>
-                <artifactId>netty-bom</artifactId>
-                <version>${netty.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <groupId>org.elasticsearch.client</groupId>
+                <artifactId>elasticsearch-rest-client</artifactId>
+                <version>${elasticsearch.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
-    
+
     <dependencies>
-        <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
-        
-        <!-- Spring Boot Actuator -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-        
-        <!-- Spring Boot Data JPA -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-        
-        <!-- Spring Boot AMQP (RabbitMQ) -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
-        
-        <!-- Spring WebFlux (for WebClient) -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
+            <artifactId>spring-boot-starter-webclient</artifactId>
         </dependency>
-        
-        <!-- Elasticsearch Java Client -->
+
         <dependency>
             <groupId>co.elastic.clients</groupId>
             <artifactId>elasticsearch-java</artifactId>
             <version>${elasticsearch.version}</version>
         </dependency>
-        
-        <!-- Jackson for JSON -->
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
+            <groupId>org.elasticsearch.client</groupId>
+            <artifactId>elasticsearch-rest-client</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
-        
-        <!-- Jakarta JSON API -->
+
         <dependency>
             <groupId>jakarta.json</groupId>
             <artifactId>jakarta.json-api</artifactId>
             <version>2.1.3</version>
         </dependency>
-        
-        <!-- PostgreSQL Driver -->
+
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-        
-        <!-- Lombok -->
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
-        
-        <!-- SpringDoc OpenAPI (Swagger) -->
+
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.8.7</version>
+            <version>3.3.1</version>
         </dependency>
-        
-        <!-- Spring Boot Test -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        
-        <!-- Spring AMQP Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.amqp</groupId>
             <artifactId>spring-rabbit-test</artifactId>
             <scope>test</scope>
         </dependency>
-        
-        <!-- Testcontainers BOM is imported in dependencyManagement -->
-        <!-- Testcontainers -->
+
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
-        
-        <!-- Testcontainers PostgreSQL -->
+
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
+            <artifactId>testcontainers-postgresql</artifactId>
             <scope>test</scope>
         </dependency>
-        
-        <!-- Testcontainers RabbitMQ -->
+
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>rabbitmq</artifactId>
+            <artifactId>testcontainers-rabbitmq</artifactId>
             <scope>test</scope>
         </dependency>
-        
-        <!-- Testcontainers JUnit Jupiter -->
+
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
-    
+
     <build>
         <plugins>
             <plugin>
@@ -212,18 +172,15 @@
                     </excludes>
                 </configuration>
             </plugin>
-            
-            <!-- JaCoCo for Code Coverage -->
+
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.11</version>
                 <configuration>
                     <excludes>
-                        <!-- Exclude DTOs and model classes from coverage (simple data holders) -->
                         <exclude>**/dto/**</exclude>
                         <exclude>**/model/**</exclude>
-                        <!-- Exclude application main class -->
                         <exclude>**/LogProcessorServiceApplication.class</exclude>
                     </excludes>
                 </configuration>
@@ -242,19 +199,13 @@
                     </execution>
                 </executions>
             </plugin>
-            
-            <!-- SonarQube Scanner -->
+
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
                 <artifactId>sonar-maven-plugin</artifactId>
-                <version>3.10.0.2594</version>
+                <version>5.9.0.7382</version>
             </plugin>
 
-            <!-- OWASP Dependency-Check for CVE detection
-                 Requires NVD_API_KEY env var for NVD database updates.
-                 Without it, the NVD API rate-limits requests (HTTP 429).
-                 Local: mvn verify -Ddependency-check.skip=true  (skip the check)
-                 CI:    NVD_API_KEY is provided via GitHub secrets -->
             <plugin>
                 <groupId>org.owasp</groupId>
                 <artifactId>dependency-check-maven</artifactId>
@@ -282,7 +233,6 @@
     </build>
 
     <profiles>
-        <!-- Run tests with coverage, skip slow dependency-check (useful for local development) -->
         <profile>
             <id>coverage</id>
             <build>
@@ -299,5 +249,3 @@
         </profile>
     </profiles>
 </project>
-
-<!-- Made with Bob -->

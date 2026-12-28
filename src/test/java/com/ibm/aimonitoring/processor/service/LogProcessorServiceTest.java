@@ -1,7 +1,7 @@
 package com.ibm.aimonitoring.processor.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import com.ibm.aimonitoring.processor.dto.LogEntryDTO;
 import com.ibm.aimonitoring.processor.dto.MLPredictionResponse;
 import com.ibm.aimonitoring.processor.model.AnomalyDetection;
@@ -35,7 +35,7 @@ class LogProcessorServiceTest {
     private AnomalyDetectionRepository anomalyDetectionRepository;
 
     @Mock
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     private LogProcessorService logProcessorService;
 
@@ -49,7 +49,7 @@ class LogProcessorServiceTest {
                 elasticsearchService,
                 mlServiceClient,
                 anomalyDetectionRepository,
-                objectMapper,
+                jsonMapper,
                 null // Will be set to self after construction
         );
         // Use reflection to set self reference
@@ -189,7 +189,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testDetectAnomaliesAsync_WithPrediction() throws JsonProcessingException {
+    void testDetectAnomaliesAsync_WithPrediction() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -207,7 +207,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{\"messageLength\":12}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{\"messageLength\":12}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When - call protected method directly (same package)
@@ -239,7 +239,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testDetectAnomaliesAsync_WithHighConfidenceAnomaly() throws JsonProcessingException {
+    void testDetectAnomaliesAsync_WithHighConfidenceAnomaly() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -257,7 +257,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When - call protected method directly (same package)
@@ -269,7 +269,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testDetectAnomaliesAsync_WithNullMetadataAndPrediction() throws JsonProcessingException {
+    void testDetectAnomaliesAsync_WithNullMetadataAndPrediction() throws JacksonException {
         // Given - logEntry has null metadata, prediction is non-null (covers logEntry.getMetadata() == null branch)
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -287,7 +287,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When
@@ -317,7 +317,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testSaveAnomalyDetection_Success() throws JsonProcessingException {
+    void testSaveAnomalyDetection_Success() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -335,7 +335,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{\"features\":\"test\"}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{\"features\":\"test\"}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When - call protected method directly (same package)
@@ -354,7 +354,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testSaveAnomalyDetection_JsonProcessingException() throws JsonProcessingException {
+    void testSaveAnomalyDetection_JacksonException() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -372,8 +372,8 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class)))
-                .thenThrow(new JsonProcessingException("JSON error") {});
+        when(jsonMapper.writeValueAsString(any(Map.class)))
+                .thenThrow(new JacksonException("JSON error") {});
 
         // When - call protected method directly (same package)
         // Should handle exception gracefully
@@ -444,7 +444,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testDetectAnomaliesAsync_WithLowConfidence() throws JsonProcessingException {
+    void testDetectAnomaliesAsync_WithLowConfidence() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -462,7 +462,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When
@@ -474,7 +474,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testDetectAnomaliesAsync_WithConfidenceExactly07() throws JsonProcessingException {
+    void testDetectAnomaliesAsync_WithConfidenceExactly07() throws JacksonException {
         // Given - anomaly with confidence exactly 0.7 (boundary: > 0.7 is false, no alert)
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -492,7 +492,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When
@@ -503,7 +503,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testDetectAnomaliesAsync_WithNonAnomaly() throws JsonProcessingException {
+    void testDetectAnomaliesAsync_WithNonAnomaly() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -521,7 +521,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class))).thenReturn(new AnomalyDetection());
 
         // When
@@ -553,7 +553,7 @@ class LogProcessorServiceTest {
     }
 
     @Test
-    void testSaveAnomalyDetection_WithRepositoryException() throws JsonProcessingException {
+    void testSaveAnomalyDetection_WithRepositoryException() throws JacksonException {
         // Given
         String logId = "log-123";
         LogEntryDTO logEntry = LogEntryDTO.builder()
@@ -571,7 +571,7 @@ class LogProcessorServiceTest {
                 .build();
 
         when(mlServiceClient.predictAnomaly(eq(logId), any(LogEntryDTO.class))).thenReturn(prediction);
-        when(objectMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
+        when(jsonMapper.writeValueAsString(any(Map.class))).thenReturn("{}");
         when(anomalyDetectionRepository.save(any(AnomalyDetection.class)))
                 .thenThrow(new RuntimeException("Database error"));
 

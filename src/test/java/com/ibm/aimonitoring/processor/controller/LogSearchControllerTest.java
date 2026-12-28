@@ -1,6 +1,6 @@
 package com.ibm.aimonitoring.processor.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.ibm.aimonitoring.processor.dto.LogEntryDTO;
 import com.ibm.aimonitoring.processor.dto.LogSearchRequest;
 import com.ibm.aimonitoring.processor.dto.LogSearchResponse;
@@ -30,7 +30,7 @@ class LogSearchControllerTest {
 
     @BeforeEach
     void setUp() {
-        logSearchController = new LogSearchController(elasticsearchService, new ObjectMapper());
+        logSearchController = new LogSearchController(elasticsearchService, JsonMapper.builder().build());
     }
 
     @Test

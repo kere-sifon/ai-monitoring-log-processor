@@ -1,6 +1,6 @@
 package com.ibm.aimonitoring.processor.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.ibm.aimonitoring.processor.dto.LogEntryDTO;
 import com.ibm.aimonitoring.processor.dto.LogSearchRequest;
 import com.ibm.aimonitoring.processor.dto.LogSearchResponse;
@@ -29,7 +29,7 @@ public class LogSearchController {
     private static final int EXPORT_MAX_ROWS = 10_000;
 
     private final ElasticsearchService elasticsearchService;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     /**
      * Search logs with filters and pagination.
@@ -125,7 +125,7 @@ public class LogSearchController {
                 firstNonBlank(endTime, endDate));
 
         LogSearchResponse response = elasticsearchService.searchLogs(request);
-        byte[] body = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(response.getLogs());
+        byte[] body = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(response.getLogs());
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"logs.json\"")

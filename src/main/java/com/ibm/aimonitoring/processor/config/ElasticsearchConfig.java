@@ -1,7 +1,7 @@
 package com.ibm.aimonitoring.processor.config;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
-import co.elastic.clients.json.jackson.JacksonJsonpMapper;
+import co.elastic.clients.json.jackson.Jackson3JsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
@@ -167,7 +167,7 @@ public class ElasticsearchConfig {
     public ElasticsearchClient elasticsearchClient(RestClient restClient) {
         RestClientTransport transport = new RestClientTransport(
                 restClient,
-                new JacksonJsonpMapper()
+                new Jackson3JsonpMapper()
         );
         return new ElasticsearchClient(transport);
     }
